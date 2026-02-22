@@ -1,0 +1,52 @@
+{% extends "admin_base.html" %}
+{% block content %}
+<div class="page-header">
+    <h1>Dashboard</h1>
+</div>
+<div class="stats-grid">
+    <div class="stat-card">
+        <span class="stat-value">{{ total_students }}</span>
+        <span class="stat-label">Total Students</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-value">${{ total_balance|floatformat:2 }}</span>
+        <span class="stat-label">Total Balance</span>
+    </div>
+</div>
+<div class="card">
+    <div class="card-header">
+        <h2>Recent Students</h2>
+        <a href="{% url 'student_list' %}" class="btn btn-outline">View All</a>
+    </div>
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Student ID</th>
+                    <th>Contract Amount</th>
+                    <th>Balance</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for student in students %}
+                <tr>
+                    <td>{{ student.full_name }}</td>
+                    <td>{{ student.student_id }}</td>
+                    <td>${{ student.contract_amount|floatformat:2 }}</td>
+                    <td>${{ student.current_balance|floatformat:2 }}</td>
+                    <td>
+                        <a href="{% url 'student_detail' student.pk %}" class="btn btn-sm">View</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="empty-state">No students yet. <a href="{% url 'add_student' %}">Add your first student</a></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

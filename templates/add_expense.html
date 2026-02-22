@@ -1,0 +1,44 @@
+{% extends "admin_base.html" %}
+{% block content %}
+<div class="page-header">
+    <h1>Add Expense</h1>
+    <a href="{% url 'student_list' %}" class="btn btn-outline">← Back</a>
+</div>
+<div class="card card-form">
+    <form method="post">
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+        <div class="alert alert-error">
+            {{ form.non_field_errors }}
+        </div>
+        {% endif %}
+        <div class="form-group">
+            <label for="id_student">{{ form.student.label }}</label>
+            {{ form.student }}
+            {% if form.student.errors %}
+            <span class="error">{{ form.student.errors.0 }}</span>
+            {% endif %}
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="id_description">{{ form.description.label }}</label>
+                {{ form.description }}
+                {% if form.description.errors %}
+                <span class="error">{{ form.description.errors.0 }}</span>
+                {% endif %}
+            </div>
+            <div class="form-group">
+                <label for="id_amount">{{ form.amount.label }}</label>
+                {{ form.amount }}
+                {% if form.amount.errors %}
+                <span class="error">{{ form.amount.errors.0 }}</span>
+                {% endif %}
+            </div>
+        </div>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Add Expense</button>
+            <a href="{% url 'student_list' %}" class="btn btn-outline">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

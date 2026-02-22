@@ -1,0 +1,51 @@
+{% extends "admin_base.html" %}
+{% block content %}
+<div class="page-header">
+    <h1>Student List</h1>
+    <a href="{% url 'add_student' %}" class="btn btn-primary">Add Student</a>
+</div>
+<div class="card">
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Photo</th>
+                    <th>Name</th>
+                    <th>Student ID</th>
+                    <th>Contract Amount</th>
+                    <th>Balance</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for student in students %}
+                <tr>
+                    <td>
+                        {% if student.photo %}
+                        <img src="{{ student.photo.url }}" alt="{{ student.full_name }}" class="avatar-sm">
+                        {% else %}
+                        <div class="avatar-placeholder">?</div>
+                        {% endif %}
+                    </td>
+                    <td>{{ student.full_name }}</td>
+                    <td>{{ student.student_id }}</td>
+                    <td>${{ student.contract_amount|floatformat:2 }}</td>
+                    <td>${{ student.current_balance|floatformat:2 }}</td>
+                    <td>
+                        <a href="{% url 'student_detail' student.pk %}" class="btn btn-sm">View</a>
+                        <form method="post" action="{% url 'delete_student' student.pk %}" class="inline-form" onsubmit="return confirm('Delete this student?');">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="empty-state">No students yet. <a href="{% url 'add_student' %}">Add your first student</a></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

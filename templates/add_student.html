@@ -1,0 +1,56 @@
+{% extends "admin_base.html" %}
+{% block content %}
+<div class="page-header">
+    <h1>Add Student</h1>
+    <a href="{% url 'student_list' %}" class="btn btn-outline">← Back</a>
+</div>
+<div class="card card-form">
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="form-row">
+            <div class="form-group">
+                <label for="id_full_name">{{ form.full_name.label }}</label>
+                {{ form.full_name }}
+                {% if form.full_name.errors %}
+                <span class="error">{{ form.full_name.errors.0 }}</span>
+                {% endif %}
+            </div>
+            <div class="form-group">
+                <label for="id_student_id">{{ form.student_id.label }}</label>
+                {{ form.student_id }}
+                {% if form.student_id.errors %}
+                <span class="error">{{ form.student_id.errors.0 }}</span>
+                {% endif %}
+            </div>
+        </div>
+        <div class="form-group">
+            <label for="id_password">{{ form.password.label }}</label>
+            {{ form.password }}
+            {% if form.password.errors %}
+            <span class="error">{{ form.password.errors.0 }}</span>
+            {% endif %}
+            <small class="form-hint">Students will use their Student ID and this password to login.</small>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="id_contract_amount">{{ form.contract_amount.label }}</label>
+                {{ form.contract_amount }}
+                {% if form.contract_amount.errors %}
+                <span class="error">{{ form.contract_amount.errors.0 }}</span>
+                {% endif %}
+            </div>
+            <div class="form-group">
+                <label for="id_photo">{{ form.photo.label }}</label>
+                {{ form.photo }}
+                {% if form.photo.errors %}
+                <span class="error">{{ form.photo.errors.0 }}</span>
+                {% endif %}
+            </div>
+        </div>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Add Student</button>
+            <a href="{% url 'student_list' %}" class="btn btn-outline">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
