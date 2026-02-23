@@ -1,0 +1,42 @@
+{% extends "admin_base.html" %}
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <h1><i class="bi bi-list-ul me-2"></i>Menu Items</h1>
+    <a href="{% url 'admin_add_menu_item' %}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Add Menu Item</a>
+    </div>
+
+<div class="card mt-3">
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Description</th>
+                    <th>Price</th>
+                    <th>Available</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in items %}
+                <tr>
+                    <td>{{ item.name }}</td>
+                    <td>{{ item.description|truncatechars:60 }}</td>
+                    <td>${{ item.price|floatformat:2 }}</td>
+                    <td>{% if item.available %}Yes{% else %}No{% endif %}</td>
+                    <td>
+                        <a href="{% url 'admin_edit_menu_item' item.pk %}" class="btn btn-sm"><i class="bi bi-pencil-fill me-1"></i>Edit</a>
+                        <a href="{% url 'admin_delete_menu_item' item.pk %}" class="btn btn-sm btn-danger"><i class="bi bi-trash-fill me-1"></i>Delete</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="empty-state">No menu items yet. <a href="{% url 'admin_add_menu_item' %}">Add one</a></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

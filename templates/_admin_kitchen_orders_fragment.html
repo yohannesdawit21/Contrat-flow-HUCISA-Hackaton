@@ -1,0 +1,18 @@
+{% if orders and orders.count %}
+<div class="list-group">
+  {% for o in orders %}
+  <div class="list-group-item d-flex justify-content-between align-items-center">
+    <div>
+      <strong>{{ o.menu_item.name }}</strong> &times; {{ o.quantity }}
+      <div class="text-muted small">{{ o.student.full_name }} — Dorm: {{ o.dorm_number|default:o.student.dorm_number }}</div>
+    </div>
+    <div>
+      <a class="btn btn-sm btn-success me-2" href="{% url 'admin_send_order' o.pk %}">Send</a>
+      <a class="btn btn-sm btn-danger" href="{% url 'admin_cancel_order' o.pk %}">Cancel</a>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="alert alert-secondary">No placed orders at the moment.</div>
+{% endif %}

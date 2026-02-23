@@ -1,0 +1,52 @@
+{% extends 'admin_base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Kitchen Dashboard</h2>
+    <div>
+      <a href="{% url 'admin_orders_list' %}" class="btn btn-outline-secondary">Orders Admin</a>
+      <a href="{% url 'admin_menu_list' %}" class="btn btn-outline-primary">Menu</a>
+    </div>
+  </div>
+
+  <div id="kitchen-orders">
+    {% include '_admin_kitchen_orders_fragment.html' %}
+  </div>
+</div>
+
+<script>
+(function(){
+  const refreshUrl = "{% url 'admin_kitchen_refresh' %}";
+  async function refresh() {
+    try {
+      const res = await fetch(refreshUrl, {cache: 'no-store'});
+      if (!res.ok) return;
+      const data = await res.json();
+      const container = document.getElementById('kitchen-orders');
+      if (!container) return;
+      // Build simple HTML list
+      if (data.orders && data.orders.length) {
+        let html = '<div class="list-group">';
+        for (const o of data.orders) {
+          html += `<div class="list-group-item d-flex justify-content-between align-items-center">`;
+          html += `<div><strong>${o.item}</strong> &times; ${o.qty} — <small>${o.student} (${o.dorm_number})</small></div>`;
+          html += `<div><a class="btn btn-sm btn-success me-2" href="/admin/orders/${o.id}/send/">Send</a>`;
+          html += `<a class="btn btn-sm btn-danger" href="/admin/orders/${o.id}/cancel/">Cancel</a></div>`;
+          html += `</div>`;
+        }
+        html += '</div>';
+        container.innerHTML = html;
+      } else {
+        container.innerHTML = '<div class="alert alert-secondary">No placed orders at the moment.</div>';
+      }
+    } catch (err) {
+      console.error('Kitchen refresh failed', err);
+    }
+  }
+  // Initial load done server-side. Start polling.
+  setInterval(refresh, 5000);
+})();
+</script>
+{% endblock %}

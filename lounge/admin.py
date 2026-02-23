@@ -5,6 +5,7 @@ Django Admin configuration for Lounge app.
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 from .models import User, StudentProfile, Expense
+from .models import MenuItem
 
 
 @admin.register(User)
@@ -34,3 +35,11 @@ class ExpenseAdmin(admin.ModelAdmin):
     list_display = ['student', 'description', 'amount', 'date']
     list_filter = ['date']
     search_fields = ['description', 'student__full_name']
+
+
+@admin.register(MenuItem)
+class MenuItemAdmin(admin.ModelAdmin):
+    """Admin for food & drink menu items."""
+    list_display = ['name', 'price', 'available', 'created_at']
+    list_filter = ['available', 'created_at']
+    search_fields = ['name', 'description']

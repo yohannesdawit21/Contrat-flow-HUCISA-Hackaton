@@ -52,6 +52,7 @@ class StudentProfile(models.Model):
     )
     full_name = models.CharField(max_length=200)
     student_id = models.CharField(max_length=50, unique=True)
+    dorm_number = models.CharField(max_length=50, blank=True)
     photo = models.ImageField(
         upload_to='student_photos/',
         blank=True,
@@ -125,3 +126,57 @@ class Expense(models.Model):
             self.student.current_balance -= self.amount
             self.student.save()
         super().save(*args, **kwargs)
+
+
+class MenuItem(models.Model):
+    """
+    Food & Drink menu item for students to order.
+    """
+    name = models.CharField(max_length=200)
+    description = models.TextField(blank=True)
+    price = models.DecimalField(max_digits=8, decimal_places=2)
+    available = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = 'Menu Item'
+        verbose_name_plural = 'Menu Items'
+        ordering = ['name']
+
+    def __str__(self):
+        return f"{self.name} - ${self.price}"
+
+
+class Order(models.Model):
+    """Represents a student order for a menu item.
+
+    The actual balance deduction (Expense) happens when admin 'sends' the order.
+    """
+    class Status(models.TextChoices):
+        PLACED = 'placed', 'Placed'
+        SENT = 'sent', 'Sent'
+        CANCELED = 'canceled', 'Canceled'
+
+    student = models.ForeignKey(StudentProfile, on_delete=models.CASCADE, related_name='orders')
+    menu_item = models.ForeignKey(MenuItem, on_delete=models.CASCADE)
+    quantity = models.PositiveIntegerField(default=1)
+    amount = models.DecimalField(max_digits=10, decimal_places=2)  # item price * qty
+    delivery_price = models.DecimalField(max_digits=8, decimal_places=2, default=0)
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.PLACED)
+    admin_name = models.CharField(max_length=200, blank=True)
+    dorm_number = models.CharField(max_length=50, blank=True)
+    expense = models.OneToOneField(Expense, null=True, blank=True, on_delete=models.SET_NULL)
+    created_at = models.DateTimeField(auto_now_add=True)
+    sent_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        verbose_name = 'Order'
+        verbose_name_plural = 'Orders'
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"Order #{self.pk} {self.menu_item.name} x{self.quantity} for {self.student.full_name}"
+
+    @property
+    def total(self):
+        return (self.amount or 0) + (self.delivery_price or 0)

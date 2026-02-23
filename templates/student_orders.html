@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-4">
+  <h2>Your Orders</h2>
+  {% if orders and orders.count %}
+  <div class="list-group mt-3">
+    {% for o in orders %}
+    <div class="list-group-item d-flex justify-content-between align-items-center">
+      <div>
+        <strong>{{ o.menu_item.name }}</strong> &times; {{ o.quantity }}
+        <div class="text-muted small">Status: {{ o.get_status_display }} — Placed: {{ o.created_at|date:'M d, Y H:i' }}</div>
+      </div>
+      <div>
+        <a class="btn btn-sm btn-outline-primary" href="{% url 'order_receipt' o.pk %}">Receipt</a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="alert alert-info mt-3">You have no orders yet.</div>
+  {% endif %}
+</div>
+{% endblock %}

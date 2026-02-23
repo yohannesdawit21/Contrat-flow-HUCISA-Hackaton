@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Menu - ContractFlow{% endblock %}
+{% block body %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1><i class="bi bi-egg-fried me-2"></i>Food & Drinks Menu</h1>
+        {% if user.is_authenticated and user.role == 'student' %}
+        <a href="{% url 'student_dashboard' %}" class="btn btn-outline-secondary">My Dashboard</a>
+        {% else %}
+        <a href="{% url 'student_login' %}" class="btn btn-primary">Student Login</a>
+        {% endif %}
+    </div>
+
+    {% if messages %}
+    <div class="mb-3">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="row g-3">
+        {% for item in items %}
+        <div class="col-12 col-sm-6 col-md-4" data-aos="fade-up">
+            <div class="card h-100">
+                <div class="card-body d-flex flex-column">
+                    <h5 class="card-title">{{ item.name }}</h5>
+                    {% if item.description %}
+                    <p class="card-text text-muted">{{ item.description }}</p>
+                    {% endif %}
+                    <div class="mt-auto d-flex justify-content-between align-items-center">
+                        <div class="fw-bold">${{ item.price|floatformat:2 }}</div>
+                        {% if user.is_authenticated and user.role == 'student' %}
+                        <form method="post" action="{% url 'order_menu_item' item.pk %}" class="d-flex align-items-center">
+                            {% csrf_token %}
+                            <input type="number" name="quantity" value="1" min="1" class="form-control form-control-sm me-2" style="width:72px">
+                            <input type="text" name="dorm_number" placeholder="Dorm" class="form-control form-control-sm me-2 d-none d-md-inline" style="width:120px">
+                            <button class="btn btn-primary btn-sm"><i class="bi bi-cart-plus me-1"></i>Order</button>
+                        </form>
+                        {% else %}
+                        <a href="{% url 'student_login' %}" class="btn btn-primary btn-sm">Login to Order</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="alert alert-info">No menu items available yet.</div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

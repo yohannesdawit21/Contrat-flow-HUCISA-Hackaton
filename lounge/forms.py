@@ -5,6 +5,7 @@ Forms for ContractFlow.
 from django import forms
 from django.core.exceptions import ValidationError
 from .models import User, StudentProfile, Expense
+from .models import MenuItem
 
 
 class StudentForm(forms.ModelForm):
@@ -82,3 +83,21 @@ class StudentLoginForm(forms.Form):
     """Form for student login using student_id and password."""
     student_id = forms.CharField(max_length=50, label='Student ID')
     password = forms.CharField(widget=forms.PasswordInput, label='Password')
+
+
+class MenuOrderForm(forms.Form):
+    """Simple order form for a menu item."""
+    quantity = forms.IntegerField(min_value=1, initial=1, label='Quantity')
+    dorm_number = forms.CharField(max_length=50, required=False, label='Dorm Number')
+
+
+class MenuItemForm(forms.ModelForm):
+    class Meta:
+        model = MenuItem
+        fields = ['name', 'description', 'price', 'available']
+        widgets = {
+            'name': forms.TextInput(attrs={'placeholder': 'Item name', 'class': 'form-control form-control-lg'}),
+            'description': forms.Textarea(attrs={'rows': 3, 'placeholder': 'Short description', 'class': 'form-control'}),
+            'price': forms.NumberInput(attrs={'step': '0.01', 'min': '0', 'class': 'form-control'}),
+            'available': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+        }

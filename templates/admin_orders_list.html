@@ -1,0 +1,65 @@
+{% extends "admin_base.html" %}
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <h1><i class="bi bi-bag-fill me-2"></i>Orders</h1>
+    <a href="{% url 'admin_menu_list' %}" class="btn btn-outline-secondary"><i class="bi bi-list-ul me-1"></i>Menu</a>
+    </div>
+
+<div class="card mt-3">
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Student</th>
+                    <th>Student ID</th>
+                    <th>Item</th>
+                    <th>Qty</th>
+                    <th>Amount</th>
+                    <th>Delivery</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in orders %}
+                <tr>
+                    <td>{{ order.student.full_name }}</td>
+                    <td>{{ order.student.student_id }}</td>
+                    <td>{{ order.menu_item.name }}</td>
+                    <td>{{ order.quantity }}</td>
+                    <td>${{ order.amount|floatformat:2 }}</td>
+                    <td>${{ order.delivery_price|default:0|floatformat:2 }}</td>
+                    <td>${{ order.total|floatformat:2 }}</td>
+                    <td>{{ order.get_status_display }}</td>
+                    <td>{{ order.created_at|date:"M d, Y" }}</td>
+                    <td>
+                        {% if order.status == 'placed' %}
+                        <a href="{% url 'admin_send_order' order.pk %}" class="btn btn-sm btn-primary">Send</a>
+                        <form method="post" action="{% url 'admin_cancel_order' order.pk %}" style="display:inline">
+                            {% csrf_token %}
+                            <button class="btn btn-sm btn-outline-danger">Cancel</button>
+                        </form>
+                        {% elif order.status == 'sent' %}
+                        <span class="badge bg-success">Sent</span>
+                        <form method="post" action="{% url 'admin_cancel_order' order.pk %}" style="display:inline">
+                            {% csrf_token %}
+                            <button class="btn btn-sm btn-outline-danger">Cancel</button>
+                        </form>
+                        {% else %}
+                        <span class="badge bg-secondary">Canceled</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="10" class="empty-state">No orders yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}
